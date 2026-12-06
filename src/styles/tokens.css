@@ -1,0 +1,49 @@
+/* Design tokens — "Instrument Ink / Signal Amber" system.
+   Single source of truth for color, type, and surface values.
+   Consumed by global styles and CSS Modules via var(--token). */
+
+:root {
+  color-scheme: dark;
+  font-family: 'Manrope', sans-serif;
+  color: var(--text);
+  background: #0b0d11;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  /* Surfaces — cool graphite ink */
+  --bg: #0b0d11;
+  --surface: #12151a;
+  --surface-raised: #191d24;
+  /* Lines — warm neutral */
+  --line: rgba(226, 218, 202, 0.13);
+  --line-bright: rgba(226, 218, 202, 0.26);
+  /* Type — warm ivory ladder */
+  --text: #f2efe8;
+  /* Emphasis within body copy. */
+  --text-bright: #fffdf6;
+  /* Soft body copy and light labels. */
+  --text-soft: #d9d3c7;
+  --muted: #a9a296;
+  /* Micro-labels, HUD, mono chrome — never below this for content text. */
+  --muted-dim: #8d8578;
+  /* Decorative indicators only (aria-hidden) — never for readable content. */
+  --muted-faint: #6a6459;
+  /* Agency — signal amber: interactive, brand, emphasis */
+  --accent: #f2b257;
+  --accent-bright: #f7c67c;
+  --accent-deep: #b57a2c;
+  /* Ink — text & icons on amber/gold fills */
+  --ink: #1a1206;
+  /* Machine — telemetry cyan: 3D, traces, ambient, decorative geometry */
+  --trace: #5fc7db;
+  --trace-deep: #2b7f96;
+  --trace-dark: #0c2b31;
+  /* Live — jade: status semantics only */
+  --live: #83dca7;
+  --live-ink: #0b2418;
+  /* Work-card gold */
+  --gold-1: #eab864;
+  --gold-2: #c1832f;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Instrument Serif', Georgia, serif;
+}

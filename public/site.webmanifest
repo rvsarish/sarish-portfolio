@@ -1,0 +1,29 @@
+{
+  "name": "Sarish R V — Product Solution Engineer",
+  "short_name": "Sarish R V",
+  "description": "Portfolio of Sarish R V, a Bengaluru-based Product Solution Engineer working on application development, incident troubleshooting, and reliable payment systems.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d11",
+  "theme_color": "#0b0d11",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
