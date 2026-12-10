@@ -93,7 +93,7 @@ export const siteContent: SiteContent = {
     index: '02',
     kicker: 'WORK EXPERIENCE',
     title: 'Work experience',
-    description: 'Juspay is my full-time professional role. Every other position here was an internship taken during my B.Tech (2021 — 2025).',
+    description: 'Juspay is my full-time professional role. The other entries are internships and one learning program, all taken during my B.Tech (2021 — 2025).',
     currentBadge: 'CURRENT',
     internshipBadge: 'INTERNSHIP',
     earlierRolesLabel: 'Earlier roles',

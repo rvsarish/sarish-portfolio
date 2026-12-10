@@ -260,7 +260,25 @@ export function Header() {
 
     if (!open) return () => document.body.classList.remove('menu-open');
 
-    const focusFrame = window.requestAnimationFrame(() => navigation.current?.querySelector('a')?.focus());
+    // The mobile nav transitions from `visibility: hidden` to `visible`, and
+    // an element that is still hidden cannot take focus. The visibility
+    // change lands on the next frame after the class is applied, so wait two
+    // frames before focusing the first link.
+    let focusFrame = 0;
+    let focusTimer = 0;
+    const focusFirstLink = () => {
+      focusFrame = window.requestAnimationFrame(() => {
+        focusFrame = window.requestAnimationFrame(() => {
+          navigation.current?.querySelector('a')?.focus();
+        });
+      });
+    };
+    focusFirstLink();
+    // Safety net for browsers that coalesce or throttle rAF on a new paint.
+    focusTimer = window.setTimeout(() => {
+      const nav = navigation.current;
+      if (nav && !nav.contains(document.activeElement)) nav.querySelector('a')?.focus();
+    }, 60);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false);
@@ -285,6 +303,7 @@ export function Header() {
 
     return () => {
       window.cancelAnimationFrame(focusFrame);
+      window.clearTimeout(focusTimer);
       document.body.classList.remove('menu-open');
       document.removeEventListener('keydown', onKeyDown);
       if (main) main.inert = false;
