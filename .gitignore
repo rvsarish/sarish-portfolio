@@ -3,3 +3,8 @@ dist/
 .DS_Store
 *.local
 .xyne/
+
+# Never commit source PDFs or ebooks: large binaries in history cannot be
+# removed without a rewrite. See V2-ARCHITECTURE.md rule R-14.
+*.pdf
+

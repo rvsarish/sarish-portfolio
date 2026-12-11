@@ -1,5 +1,10 @@
 # Portfolio — editing and architecture
 
+> **Planning a fork, or a v2 restructure?** Read
+> [`V2-ARCHITECTURE.md`](./V2-ARCHITECTURE.md). It is the system-design document:
+> requirements, measurements, the coupling inventory, the fork contract, and the
+> migration plan. This file remains the short editing guide for the current code.
+
 ## How to edit content
 
 Edit **`src/assets/data.ts`**. This is the single source for page copy, navigation labels, links, contact details, metadata, section entries, and accessibility wording. The file includes comments and uses simple quoted strings and arrays.
