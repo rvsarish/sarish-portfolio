@@ -424,7 +424,9 @@ cases rather than describing boxes.
 **Warm visit** (hashed assets cached): steps 3–5 collapse; only `index.html`
 revalidates. This is the CDN cache working as Ch. 1 describes.
 
-**No-JavaScript visit**: step 4 never runs; the `<noscript>` block in
+**No-JavaScript visit**: steps 6–9 never run (the module script does not
+execute; the fonts stylesheet at step 4 is plain HTML and still loads); the
+`<noscript>` block in
 `index.html:76-89` renders a fallback card with a link to GitHub and LinkedIn.
 Note this fallback currently hardcodes the author's URLs (§6.1, items 7–8).
 
@@ -572,8 +574,9 @@ the layers below it, never from the layers above or from its own level.
 │ L5  COMPOSITION      App.tsx                                 │
 │     Assembles sections into a document. Knows order only.    │
 ├──────────────────────────────────────────────────────────────┤
-│ L4  WIDGETS          Sections.tsx  Hero.tsx                 │
-│     One file per section. Renders content into markup.       │
+│ L4  WIDGETS          Sections.tsx  Hero.tsx                  │
+│     Compass.tsx  PointerGlow.tsx. Renders content into       │
+│     markup; the canvas widgets are L4 residents too.         │
 ├──────────────────────────────────────────────────────────────┤
 │ L3  PRESENTATION     ui/  hooks/  styles/                    │
 │     Reusable primitives. Never import content.               │
@@ -965,9 +968,10 @@ the 30-second pitch.
 
 ### 9.4 The `ARCHITECTURE.md` question
 
-`ARCHITECTURE.md` currently states the repository carries no other Markdown
-documentation. Adding `V2-ARCHITECTURE.md` and `README.md` **contradicts** that
-statement, and a contradictory document is worse than a stale one.
+`ARCHITECTURE.md` previously stated the repository carries no other Markdown
+documentation. Adding `V2-ARCHITECTURE.md` and `README.md` **contradicted** that
+statement, and a contradictory document is worse than a stale one. (The line
+has since been rewritten to defer to R-17.)
 
 Resolution: v2 replaces `ARCHITECTURE.md` entirely. Its content splits three
 ways:
@@ -987,7 +991,7 @@ enforceable and non-contradictory.
 
 ## 10. Testing strategy
 
-Today: 7 test files, 393 lines, 22 tests, no coverage threshold.
+Today: 6 test files, 393 lines, 22 tests, no coverage threshold.
 
 **Covered:** metadata escaping and JSON-LD; Story/Education/Contact render;
 Hero smoke and reduced-motion copy; compass label and loop parking; PointerGlow
@@ -1022,7 +1026,7 @@ media gating; Icon/ExternalLink/Header focus deferral.
 
 ### 10.2 Rules
 
-Testing rules are numbered **T-1…T-5**, a separate namespace from the
+Testing rules are numbered **T-1…T-6**, a separate namespace from the
 architectural rules R-1…R-21 in §15.
 
 **T-1. Tests must not assert the author's identity.** Replace literals with
@@ -1233,7 +1237,7 @@ reviewable and independently revertible. **Do not combine steps.**
 
 | # | Step | Files | Why this order |
 |---|---|---|---|
-| 0 | Add `LICENSE`, `.nvmrc`, `.editorconfig`; add `README.md` **without** the fork instructions | new | Zero code risk; unblocks the entire premise. The fork how-to is added at step 8, when it becomes true |
+| 0 | Add `LICENSE`, `.nvmrc`, `.editorconfig`; add `README.md` **without** the fork instructions | new | Zero code risk; unblocks the entire premise. The fork how-to is added at step 7, when it becomes true |
 | 1 | Move 23 MB PDF out of the tree; add `*.pdf` to `.gitignore` | `.gitignore` | Prevents accidental 23 MB history |
 | 2 | Create `site.config.ts`; wire `vite.config.ts` base to it | 2 | Smallest change that fixes the fork-breaking bug |
 | 3 | Generate `sitemap.xml`, `robots.txt`, `site.webmanifest` at build **and** move `metadata.url` into `siteConfig` | plugin, delete 3 files, schema + data + metadata | Removes identity duplication; one revert unit because the schema change and the generated artifacts must land together (the doc's one admitted exception to "do not combine") |
@@ -1241,7 +1245,7 @@ reviewable and independently revertible. **Do not combine steps.**
 | 5 | Add `profile.country` | schema + data | Fixes hardcoded `'IN'` |
 | 6 | De-literalise the test suite | 2 test files | Makes `npm test` pass for a fork |
 | 7 | Add build-integration and fork-simulation tests (§10.2 T-4, T-6); add the fork how-to to `README.md` | 2 new + README | Locks in steps 2–5; README only promises what now holds |
-| 8 | Split `data.ts` → `src/data/` | 10 files, pure move | Reviewable only if it changes nothing else |
+| 8 | Split `data.ts` → `src/data/` | 11 files incl. `index.ts`, pure move | Reviewable only if it changes nothing else |
 | 9 | Split `ui.tsx` → `src/ui/` | 6 files, pure move | Isolates the focus trap |
 | 10 | Add `palette.ts` + token-parity test | 2 | Kills the triple-declared amber |
 | 11 | Add bundle budget + link gates to CI | CI + script | Enforces §11 |
