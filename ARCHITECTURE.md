@@ -67,4 +67,7 @@ Social and structured metadata are generated rather than hand-written: `src/meta
 
 The codebase intentionally uses one flat file per concern instead of one-directory-per-component folders and barrel re-export files.
 
-The repository intentionally carries no other Markdown documentation. Update this file when completing or deciding against any of the optional items above.
+The repository's Markdown set is deliberately small — this file plus
+`V2-ARCHITECTURE.md` today; the full target set and its rule live in
+`V2-ARCHITECTURE.md` §15 (R-17). Update this file when completing or deciding
+against any of the optional items above.

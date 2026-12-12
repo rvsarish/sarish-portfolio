@@ -38,6 +38,10 @@
 15. [Rules](#15-rules)
 16. [The next scale curve](#16-the-next-scale-curve)
 17. [Appendix A — Chapter applicability matrix](#appendix-a--chapter-applicability-matrix)
+18. [Appendix B — Decision log](#appendix-b--decision-log)
+
+The body has 16 numbered sections plus two appendices; the TOC numbers them
+17 and 18 to keep one continuous list.
 
 ---
 
@@ -65,8 +69,8 @@ disagree, the source wins and this document has a bug.
 ## 2. The problem this document solves
 
 The repository's own copy invites reuse. Its `ARCHITECTURE.md` states the site
-is "content-driven" and that `src/assets/data.ts` is the single editable source.
-That claim is **almost** true, and the gap between "almost" and "true" is the
+is "content-driven" and that `src/assets/data.ts` is the single editable
+*content* source. That claim is **almost** true, and the gap between "almost" and "true" is the
 entire subject of this document.
 
 The gap is measurable:
@@ -196,12 +200,14 @@ backend.**
 | `tecnonauts-l_RySBrJ.png` | 9,253 B | — |
 | **Critical path total** | **~322 KB** | **~111 KB** |
 
-Plus the four remaining logos (~12 KB) and `og-image.png` (64 KB, which is
+Plus the three remaining logos — `juspay.png` (1,307 B), `pwc.png` (1,005 B),
+`ticket-buddy.png` (1,869 B), ~4.2 KB total — and `og-image.png` (64 KB, which
 *not* loaded by the page — only by social crawlers, so it does not count
 against first visit).
 
 Reading this honestly: **the JavaScript alone is 86.8 KB compressed, which is
-87 % of the entire compressed budget and 87 % of NFR-4's 100 KB ceiling.** The
+87 % of NFR-4's 100 KB ceiling (and 78 % of the ~111 KB compressed critical
+path).** The
 CSS is 8.6 KB and the HTML is 1.5 KB. This is normal for React and is the
 single hardest number in the project. It means:
 
@@ -372,8 +378,8 @@ must be tested by loading a deep URL directly, not by clicking a link.
 > *Ch. 3: "name bottlenecks, recap, discuss error cases, operational issues,
 > and the next scale curve."*
 
-**Bottlenecks, ranked.** (1) The 86.8 KB JS bundle is 87 % of budget with no
-headroom. (2) 150–300 KB of render-blocking third-party fonts, measured by
+**Bottlenecks, ranked.** (1) The 86.8 KB JS bundle is 87 % of budget, leaving
+13.2 KB — enough for a hotfix, not for a dependency. (2) 150–300 KB of render-blocking third-party fonts, measured by
 nobody. (3) The inability to set cache headers on GitHub Pages. (4) The absence
 of any runtime error visibility: if the site breaks for one visitor, we never
 learn.
@@ -418,9 +424,9 @@ cases rather than describing boxes.
 **Warm visit** (hashed assets cached): steps 3–5 collapse; only `index.html`
 revalidates. This is the CDN cache working as Ch. 1 describes.
 
-**No-JavaScript visit**: step 5 never runs; the `<noscript>` block in
+**No-JavaScript visit**: step 4 never runs; the `<noscript>` block in
 `index.html:76-89` renders a fallback card with a link to GitHub and LinkedIn.
-Note this fallback currently hardcodes the author's URLs (§6.1, item 4).
+Note this fallback currently hardcodes the author's URLs (§6.1, items 7–8).
 
 **The critical observation:** the request path has no dynamic branch at all.
 Every visitor receives identical bytes. That is what makes the system cheap,
@@ -499,7 +505,7 @@ authoritative list; if an item is fixed, delete it here.
 | `package.json:2` | `"name": "sarish-portfolio"` | Naming |
 | `src/metadata.ts:13` | `'og-image.png'` filename assumption | Convention |
 
-The four marked **Deployment** are the severe ones: they produce a *broken*
+The three marked **Deployment** are the severe ones: they produce a *broken*
 fork, not merely a misbranded one. The rest produce a site that works but
 carries someone else's name.
 
@@ -566,7 +572,7 @@ the layers below it, never from the layers above or from its own level.
 │ L5  COMPOSITION      App.tsx                                 │
 │     Assembles sections into a document. Knows order only.    │
 ├──────────────────────────────────────────────────────────────┤
-│ L4  WIDGETS          sections/  hero/                        │
+│ L4  WIDGETS          Sections.tsx  Hero.tsx                 │
 │     One file per section. Renders content into markup.       │
 ├──────────────────────────────────────────────────────────────┤
 │ L3  PRESENTATION     ui/  hooks/  styles/                    │
@@ -771,7 +777,7 @@ pyramids, no one-folder-per-component. Folders group by layer, files stay flat.
 
 ### 7.6 The build pipeline
 
-The pipeline gains three gates and one generated artifact set:
+The pipeline gains two new gates and one generated artifact set:
 
 ```
 npm run check
@@ -787,7 +793,7 @@ npm run check
 reads the actual gzip size of `dist/assets/*.js` and fails with the overage:
 
 ```
-✗ JavaScript budget exceeded: 86.8 KB / 100 KB used by index-CLhZoZyR.js
+✗ JavaScript budget exceeded: 86.8 KB / 100 KB used by index-DAjQ5keX.js
   plus 18.2 KB in 1 new chunk. Remove a dependency or raise NFR-4 in
   V2-ARCHITECTURE.md with a written justification.
 ```
@@ -843,7 +849,7 @@ stranger does.
 
 ### 8.1 The two-file promise
 
-A fork that wants a working site under its own name edits **exactly two
+A fork that wants a working site under its own name edits **exactly two text
 files**:
 
 | File | Change | Effect |
@@ -852,8 +858,24 @@ files**:
 | `src/data/` | All copy, links, images | The entire visible site |
 
 Everything else — components, styles, schema, build, tests, CI — must work
-unmodified. **If a fork must edit a third file, this document has a bug.** That
-is the testable acceptance criterion for v2.
+unmodified. **If a fork must edit a third text file, this document has a
+bug.** That is the testable acceptance criterion for v2.
+
+Three honest caveats, none of which violate the contract as stated:
+
+1. **`package.json` `"name"`** remains the upstream project's name. It is
+   build metadata, not visitor-visible content; a fork inherits it like the
+   project's git history. Renaming is optional cosmetic cleanup, not a
+   requirement.
+2. **Rendered art** (§8.2) is binary and cannot be edited as text. A fork that
+   skips art replacement keeps the author's mark in favicons and the social
+   card — documented, not silent.
+3. **A custom domain** needs `SITE_URL` in CI — an environment variable, not
+   an edited file (§8.3).
+
+The contract is about *text*: every visitor-visible string and every
+URL-bearing artifact must be reachable from those two files, or derivable
+from them at build time.
 
 ### 8.2 What a fork must replace but cannot generate
 
@@ -871,6 +893,11 @@ Rendered art. These are binaries and must be replaced by hand:
 These are documented rather than generated because generating them needs a
 headless browser in CI, which is a large dependency for six files that change
 once. §11 gives the recipe.
+
+Also replaced by hand: the content logos in `src/assets/*.png` (employer
+marks, ~4.2 KB total). They are referenced from `src/data/` and live in
+`src/assets/`, which stays put across the v2 split — swap the binaries, update
+the references in `src/data/`.
 
 ### 8.3 What a fork should *not* touch
 
@@ -950,8 +977,10 @@ ways:
 - The *changelog-style history* is deleted; git history holds it.
 
 The "no other Markdown" rule existed to prevent documentation sprawl. It is
-superseded by the explicit three-document set: `README.md`, `CONTRIBUTING.md`,
-`V2-ARCHITECTURE.md`. The rule becomes "no Markdown beyond this set", which is
+superseded by the explicit document set: `README.md`, `CONTRIBUTING.md`,
+`CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, this file, and the
+GitHub template Markdown under `.github/` (issue templates, PR template).
+The rule becomes "no Markdown beyond this set", which is
 enforceable and non-contradictory.
 
 ---
@@ -993,24 +1022,27 @@ media gating; Icon/ExternalLink/Header focus deferral.
 
 ### 10.2 Rules
 
-**R-1. Tests must not assert the author's identity.** Replace literals with
+Testing rules are numbered **T-1…T-5**, a separate namespace from the
+architectural rules R-1…R-21 in §15.
+
+**T-1. Tests must not assert the author's identity.** Replace literals with
 values imported from `data.ts`. A test may assert *shape* and *invariants*
 ("the first paragraph is non-empty", "every logo URL is absolute"), never a
 specific sentence.
 
-**R-2. Every bug fix gets a test that fails without the fix.** The mobile-menu
+**T-2. Every bug fix gets a test that fails without the fix.** The mobile-menu
 focus bug is the model: the test pins the *two-frame deferral*, and was
 verified to fail against the previous one-frame code. A test that passes
 against the broken code is worse than no test, because it creates false
 confidence. My first attempt at that test was exactly this failure and was
 rewritten.
 
-**R-3. Assert the contract, not the implementation.** "Focus ends up inside the
+**T-3. Assert the contract, not the implementation.** "Focus ends up inside the
 nav" is a contract. "`requestAnimationFrame` is called twice" is an
 implementation detail — acceptable only when the contract cannot be expressed
 in jsdom, and then the limitation must be named in a comment.
 
-**R-4. Add the build-integration test.** One test that runs the Vite build with
+**T-4. Add the build-integration test.** One test that runs the Vite build with
 `GITHUB_ACTIONS=true` and asserts:
 
 ```
@@ -1022,9 +1054,16 @@ dist/index.html       contains no "%SITE_" substrings
 
 This single test would have caught every Deployment-class bug in §6.1.
 
-**R-5. Coverage floor.** Set `coverage.thresholds.lines = 70` once the
+**T-5. Coverage floor.** Set `coverage.thresholds.lines = 70` once the
 uncovered list above is closed. Do not set it before, because a red baseline
 teaches contributors to ignore the gate.
+
+**T-6. Add the fork-simulation test.** Build with
+`GITHUB_REPOSITORY=stranger/their-repo` and assert the resulting `dist/`
+contains no `sarish` or `rvsarish` substring. This is the cheapest possible
+enforcement of the §8.1 fork contract: T-4's integration test builds with the
+real repository context, which means identity leaks survive it by
+definition — the fork simulation is the only test that catches them.
 
 ---
 
@@ -1041,6 +1080,10 @@ aspiration.
 | Images, first visit | 13.7 KB | 40 KB | 26.3 KB |
 | Fonts | ~150–300 KB (est.) | **0 KB blocking** | — |
 | **Total critical path** | **~111 KB + fonts** | **250 KB** | — |
+
+**NFR-5 is currently failing**: ~111 KB critical path + 150–300 KB of fonts =
+261–411 KB against a 250 KB ceiling. The fonts alone put it over; migration
+step 12 exists to close this. State failures as failures.
 
 ### 11.1 The three actions, in value order
 
@@ -1084,7 +1127,7 @@ og-image.png     1200×630 name + role + monogram on the site palette
 
 Use any browser at exact pixel size, or `rsvg-convert -w N -h N`. The OG image
 is not derived from the SVG — it is a composed card and must be laid out as
-one. `ARCHITECTURE.md:66` already notes it must be regenerated when the
+one. `ARCHITECTURE.md:37` already notes it must be regenerated when the
 headline changes; v2 makes that a checklist item in the PR template.
 
 ---
@@ -1190,23 +1233,24 @@ reviewable and independently revertible. **Do not combine steps.**
 
 | # | Step | Files | Why this order |
 |---|---|---|---|
-| 0 | Add `LICENSE`, `README.md`, `.nvmrc`, `.editorconfig` | new | Zero code risk; unblocks the entire premise |
+| 0 | Add `LICENSE`, `.nvmrc`, `.editorconfig`; add `README.md` **without** the fork instructions | new | Zero code risk; unblocks the entire premise. The fork how-to is added at step 8, when it becomes true |
 | 1 | Move 23 MB PDF out of the tree; add `*.pdf` to `.gitignore` | `.gitignore` | Prevents accidental 23 MB history |
 | 2 | Create `site.config.ts`; wire `vite.config.ts` base to it | 2 | Smallest change that fixes the fork-breaking bug |
-| 3 | Generate `sitemap.xml`, `robots.txt`, `site.webmanifest` at build | plugin, delete 3 files | Removes identity duplication |
-| 4 | Move `metadata.url` from `data.ts` to `siteConfig` | schema + data + metadata | **Breaking**; do with step 3 |
-| 5 | De-hardcode `index.html` noscript links via `%SITE_*%` | `index.html` | Removes last identity leak |
-| 6 | Add `profile.country` | schema + data | Fixes hardcoded `'IN'` |
-| 7 | De-literalise the test suite | 2 test files | Makes `npm test` pass for a fork |
-| 8 | Add build-integration test | 1 new | Locks in steps 2–5 |
-| 9 | Split `data.ts` → `src/data/` | 10 files, pure move | Reviewable only if it changes nothing else |
-| 10 | Split `ui.tsx` → `src/ui/` | 6 files, pure move | Isolates the focus trap |
-| 11 | Add `palette.ts` + token-parity test | 2 | Kills the triple-declared amber |
-| 12 | Add bundle budget + link gates to CI | CI + script | Enforces §11 |
-| 13 | Split `styles.css` by ownership | 6 files | Highest churn, lowest value — **last** |
-| 14 | Replace `ARCHITECTURE.md`; update this document | docs | Only after the code matches |
+| 3 | Generate `sitemap.xml`, `robots.txt`, `site.webmanifest` at build **and** move `metadata.url` into `siteConfig` | plugin, delete 3 files, schema + data + metadata | Removes identity duplication; one revert unit because the schema change and the generated artifacts must land together (the doc's one admitted exception to "do not combine") |
+| 4 | De-hardcode `index.html` noscript links via `%SITE_*%` | `index.html`, `metadata.ts` | Removes last identity leak (`metadata.ts` gains the new substitutions) |
+| 5 | Add `profile.country` | schema + data | Fixes hardcoded `'IN'` |
+| 6 | De-literalise the test suite | 2 test files | Makes `npm test` pass for a fork |
+| 7 | Add build-integration and fork-simulation tests (§10.2 T-4, T-6); add the fork how-to to `README.md` | 2 new + README | Locks in steps 2–5; README only promises what now holds |
+| 8 | Split `data.ts` → `src/data/` | 10 files, pure move | Reviewable only if it changes nothing else |
+| 9 | Split `ui.tsx` → `src/ui/` | 6 files, pure move | Isolates the focus trap |
+| 10 | Add `palette.ts` + token-parity test | 2 | Kills the triple-declared amber |
+| 11 | Add bundle budget + link gates to CI | CI + script | Enforces §11 |
+| 12 | Self-host fonts (§11.1) | `index.html` + `public/fonts/` | Closes NFR-9; recorded decision per R-14 |
+| 13 | Add `404.html` + post-deploy smoke check | 2 | §13.4's mitigation, §13.2's check |
+| 14 | Split `styles.css` by ownership | 6 files | Highest churn, lowest value — **last** |
+| 15 | Replace `ARCHITECTURE.md`; update this document | docs | Only after the code matches |
 
-**Steps 9, 10, and 13 are pure moves.** If the diff shows a changed string,
+**Steps 8, 9, and 14 are pure moves.** If the diff shows a changed string,
 the step is wrong and must be redone.
 
 ---
@@ -1222,8 +1266,9 @@ description.
   name, role, employer, or location in a component.
 - **R-2.** Deployment facts (URL, owner, repository, base path) live only in
   `site.config.ts`. Never hardcode them in content or components.
-- **R-3.** Never invent portfolio content. If a fact is unknown, leave the
-  field out; do not write a plausible placeholder.
+- **R-3.** Never invent portfolio content. If a fact is unknown, make the
+  field optional in the schema and leave it out rather than writing a
+  plausible placeholder.
 - **R-4.** Content edits never touch component code, and component edits never
   touch content.
 - **R-5.** Every external URL in content must be one the owner controls or a
@@ -1232,22 +1277,32 @@ description.
 ### Architecture
 
 - **R-6.** Dependencies point downward only (§7.1). L3 presentation must never
-  import L1 content.
+  import L1 content. **Enforcement:** eslint `no-restricted-imports` per-glob
+  overrides in `eslint.config.js` (flat config `files` blocks) — no new
+  dependency needed. `tsc` contributes nothing here; the rule is a lint rule
+  or it is nothing. Note also: `site.config.ts` must live under `src/` (or be
+  added to both tsconfig `include` and the eslint globs) or it escapes both
+  gates — the fork's most critical file cannot be the one file nothing
+  checks.
 - **R-7.** One section per file in `src/data/`. One component per file in
   `src/ui/`. No barrel pyramids beyond one `index.ts` per folder.
 - **R-8.** Section IDs come from `SECTION_IDS` in `content.ts`. No string
-  literals for anchors anywhere else.
-- **R-9.** Canvas colours come from `palette.ts`. No hex literal may appear in
-  a `.tsx` file.
-- **R-10.** A refactor commit changes no behaviour and no strings. If the
-  built CSS/JS output differs beyond module boundaries, the refactor is wrong.
+  literals for anchors in any `.ts`/`.tsx` file. (CSS `#id` selectors cannot
+  import constants; a parity test asserting every `SECTION_IDS` value has a
+  matching selector in `styles.css` covers that side.)
+- **R-9.** Canvas colours come from `palette.ts`. No colour literal — hex or
+  `rgb()`/`rgba()`/`hsl()` — may appear in a `.tsx` file.
+- **R-10.** A refactor commit changes no behaviour and no strings *other
+  than import paths*. If the built output differs beyond module boundaries,
+  the refactor is wrong.
 
 ### Dependencies and budget
 
 - **R-11.** No new runtime dependency without a written justification against
   the 13.2 KB remaining JS budget.
-- **R-12.** No third-party runtime script that can block render. Fonts are the
-  one documented exception, and §11.1 schedules its removal.
+- **R-12.** No third-party runtime script that can block render. Fonts are
+  the one documented exception today — a violation of NFR-9 that migration
+  step 12 exists to close. The exception is scheduled, not permanent.
 - **R-13.** No analytics that requires a consent banner.
 
 ### Repository hygiene
@@ -1259,8 +1314,9 @@ description.
 - **R-16.** Commit messages state *why*, not *what*. The diff already says
   what.
 - **R-17.** Documentation beyond `README.md`, `CONTRIBUTING.md`,
-  `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, and this file requires
-  a decision. The old "one Markdown file only" rule is superseded and must be
+  `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, this file, and the
+  GitHub template Markdown under `.github/` (issue/PR templates) requires a
+  decision. The old "one Markdown file only" rule is superseded and must be
   replaced everywhere it is stated.
 
 ### Verification
@@ -1268,7 +1324,7 @@ description.
 - **R-18.** `npm run check` must pass before a PR is opened. CI runs the same
   command; a red CI is not a merge conflict, it is an unfinished PR.
 - **R-19.** Every bug fix ships with a test that fails without the fix
-  (§10.2 R-2).
+  (§10.2 T-2).
 - **R-20.** A change to the mobile menu's open/close CSS requires re-running
   the keyboard trap check (§12).
 - **R-21.** A change to the monogram, palette, or headline requires
@@ -1295,7 +1351,7 @@ anticipation.
 
 **Trigger:** non-technical people want to use this.
 **Response:** add a JSON or YAML content file with runtime validation (Zod) at
-build time. This is the *only* condition under which R-1's "no runtime
+build time. This is the *only* condition under which §7.4's "no runtime
 validation" is revisited, and it is a genuine change in requirements, not a
 refactor.
 
