@@ -52,7 +52,7 @@ interface ContactMethod {
 
 export interface SiteContent {
   metadata: { title: string; description: string; url: string; socialDescription: string };
-  profile: { name: string; role: string; location: string; monogram: [string, string] };
+  profile: { name: string; role: string; location: string; monogram: [string, string]; country?: string };
   links: { github: { url: string; label: string; cardLabel: string } };
   accessibility: {
     skipLink: string;

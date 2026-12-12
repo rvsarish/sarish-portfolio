@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type * as React from 'react';
-import { siteContent } from '../assets/data';
+import { siteContent } from '../data/data';
 import type { IconName } from '../content';
 
 // ---------------------------------------------------------------------------

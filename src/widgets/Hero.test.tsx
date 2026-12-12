@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Hero } from './Hero';
-import { siteContent } from '../assets/data';
+import { siteContent } from '../data/data';
 
 // jsdom throws "Not implemented" from getContext instead of returning null.
 // Stub only this smoke test's canvas context so the compass can use its normal
@@ -12,7 +12,7 @@ describe('Hero', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
 
-  it('renders copy, compass shell, and controls without crashing', () => {
+  it('renders copy, compass shell, and controls without crashing', async () => {
     const { unmount } = render(<Hero />);
 
     expect(
@@ -24,8 +24,9 @@ describe('Hero', () => {
     expect(
       screen.getByRole('button', { name: /advance the principles compass/i }),
     ).toBeInTheDocument();
+    // The compass is a lazy chunk; its accessible image arrives async.
     expect(
-      screen.getByRole('img', { name: /working principles compass/i }),
+      await screen.findByRole('img', { name: /working principles compass/i }),
     ).toBeInTheDocument();
 
     unmount();

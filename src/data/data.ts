@@ -1,3 +1,4 @@
+import { sitePageUrl } from '../site.config';
 import type { SiteContent } from '../content';
 
 /**
@@ -8,7 +9,7 @@ import type { SiteContent } from '../content';
  * `headingEmphasis`, `leadEmphasis`, and `accent` control emphasized lines.
  *
  * IMAGES: Replace a PNG in this folder using its existing filename, or set:
- *   logo: new URL('./your-image.png', import.meta.url).href
+ *   logo: new URL('../assets/your-image.png', import.meta.url).href
  * Relative paths and new URL are required. Vite checks and bundles these assets.
  * Replace public/favicon.svg separately to change the browser icon.
  *
@@ -23,7 +24,7 @@ export const siteContent: SiteContent = {
     title: 'Sarish R V — Product Solution Engineer',
     description:
       'Sarish R V is a Bengaluru-based Product Solution Engineer at Juspay, working on application development, incident troubleshooting, and reliable payment systems.',
-    url: 'https://rvsarish.github.io/sarish-portfolio/',
+    url: sitePageUrl,
     socialDescription:
       'Application development, incident troubleshooting, and reliable payment systems, with clarity as the goal.',
   },
@@ -33,6 +34,7 @@ export const siteContent: SiteContent = {
     location: 'Bengaluru',
 
     monogram: ['S', 'V'],
+    country: 'IN',
   },
   links: {
     github: { url: 'https://github.com/rvsarish', label: 'GitHub', cardLabel: '@rvsarish' },
@@ -105,7 +107,7 @@ export const siteContent: SiteContent = {
         period: 'JAN 2025 — PRESENT',
         description: 'Joined as a Product Solution Engineer Intern (Jan — Jun 2025) and moved into the full-time role in July 2025. Working in Business Reliability Engineering across payment orchestration, production incident analysis, technical troubleshooting, and payment-system reliability.',
         current: true,
-        logo: new URL('./juspay.png', import.meta.url).href,
+        logo: new URL('../assets/juspay.png', import.meta.url).href,
       },
       {
         company: 'Ticket Buddy',
@@ -113,7 +115,7 @@ export const siteContent: SiteContent = {
         period: 'OCT 2024 — JAN 2025',
         description: 'Developed and maintained MERN applications, contributed to backend services and UI improvements, and worked with AWS and GCP.',
         intern: true,
-        logo: new URL('./ticket-buddy.png', import.meta.url).href,
+        logo: new URL('../assets/ticket-buddy.png', import.meta.url).href,
         logoInk: 'light',
       },
     ],
@@ -121,19 +123,19 @@ export const siteContent: SiteContent = {
       {
         period: 'JUN — JUL 2024 · INTERNSHIP',
         company: 'Tecnonauts Technology Services',
-        logo: new URL('./tecnonauts.png', import.meta.url).href,
+        logo: new URL('../assets/tecnonauts.png', import.meta.url).href,
         description: 'Responsive React interfaces, backend API integrations, and Azure deployments with Node.js and PostgreSQL.',
       },
       {
         period: 'FEB — MAR 2024 · INTERNSHIP',
         company: 'Shocals Enterprises',
-        logo: new URL('./shocals.png', import.meta.url).href,
+        logo: new URL('../assets/shocals.png', import.meta.url).href,
         description: 'Angular and Ionic applications, JWT authentication, and PostgreSQL.',
       },
       {
         period: '2023 — 2024 · LEARNING',
         company: 'PwC',
-        logo: new URL('./pwc.png', import.meta.url).href,
+        logo: new URL('../assets/pwc.png', import.meta.url).href,
         description: 'Cloud & Digital Launchpad — a cloud and digital learning program alongside my degree. Afterward, I reached the final round of PwC’s selection process; two candidates were selected.',
       },
     ],

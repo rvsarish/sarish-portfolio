@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found</title>
+    <style>
+      /* GitHub Pages serves this file for every unknown path. A cached
+         index.html can reference bundles that no longer exist on the CDN;
+         those requests 404 and land here. Reload once to pick up the
+         current index.html, then stop (sessionStorage guard) — an
+         unguarded redirect loop is a worse bug than the 404. */
+      .notfound-card {
+        max-width: 34rem;
+        margin: 18vh auto;
+        padding: 0 1.5rem;
+        color: #f2efe8;
+        background: #0b0d11;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      .notfound-card h1 {
+        margin: 0 0 0.75rem;
+        font-size: 1.5rem;
+        letter-spacing: -0.02em;
+      }
+      .notfound-card p {
+        margin: 0;
+        color: #a9a296;
+      }
+      .notfound-card a {
+        color: #f2b257;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="notfound-card">
+      <h1>404 — page not found</h1>
+      <p id="reloading">Redirecting to the portfolio home…</p>
+      <p id="manual" hidden>
+        This page does not exist.
+        <a href="./">Return to the home page.</a>
+      </p>
+    </div>
+    <script>
+      (function () {
+        try {
+          var key = 'sarish-portfolio-404-redirect';
+          var target = './';
+          if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, '1');
+            window.location.replace(target);
+          } else {
+            document.getElementById('reloading').hidden = true;
+            document.getElementById('manual').hidden = false;
+          }
+        } catch (error) {
+          // sessionStorage unavailable (private mode); fall back to a manual
+          // link rather than risking a redirect loop.
+          document.getElementById('reloading').hidden = true;
+          document.getElementById('manual').hidden = false;
+        }
+      })();
+    </script>
+  </body>
+</html>

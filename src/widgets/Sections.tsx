@@ -1,4 +1,4 @@
-import { siteContent } from '../assets/data';
+import { siteContent } from '../data/data';
 import { Icon, ExternalLink, CopyCard, TiltCard } from '../shared/ui';
 
 const {

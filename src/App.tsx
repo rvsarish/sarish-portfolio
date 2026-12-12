@@ -1,9 +1,14 @@
-import { siteContent } from './assets/data';
+import { Suspense, lazy } from 'react';
+import { siteContent } from './data/data';
 import { useScrollReveal } from './shared/hooks';
-import PointerGlow from './shared/PointerGlow';
 import { Header } from './shared/ui';
 import Hero from './widgets/Hero';
 import { Story, Experience, FeaturedProject, Stack, Education, Contact } from './widgets/Sections';
+
+// The pointer cursor is a pure enhancement: it renders nothing meaningful
+// and needs no layout, so splitting it behind a dynamic import keeps the
+// canvas code out of the critical bundle entirely.
+const PointerGlow = lazy(() => import('./shared/PointerGlow'));
 
 function App() {
   useScrollReveal();
@@ -12,7 +17,9 @@ function App() {
     <>
       <a className="skip-link" href="#main">{siteContent.accessibility.skipLink}</a>
       <div className="noise" aria-hidden="true" />
-      <PointerGlow />
+      <Suspense fallback={null}>
+        <PointerGlow />
+      </Suspense>
       <Header />
       <main id="main" tabIndex={-1}>
         <Hero />

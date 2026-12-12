@@ -1,9 +1,13 @@
-import { useRef, useState } from 'react';
-import { siteContent } from '../assets/data';
+import { Suspense, lazy, useRef, useState } from 'react';
+import { siteContent } from '../data/data';
 import type * as React from 'react';
 import { useReducedMotion } from '../shared/hooks';
 import { Icon, ExternalLink } from '../shared/ui';
-import PrincipleCompass from '../shared/PrincipleCompass';
+
+// The compass is a large Canvas-2D module; splitting it out of the critical
+// bundle keeps the first paint small. It mounts on idle, and renders a
+// static placeholder shape until ready.
+const PrincipleCompass = lazy(() => import('../shared/PrincipleCompass'));
 
 const workingPrinciples = siteContent.principles;
 
@@ -111,7 +115,9 @@ export function Hero() {
       >
         <div className="scene-grid" aria-hidden="true" />
         <div className="scene-label scene-label-top"><span>{siteContent.hero.compass.heading}</span><span>{siteContent.hero.compass.code}</span></div>
-        <PrincipleCompass rotation={rotation} pulse={pulse} reducedMotion={reducedMotion} />
+        <Suspense fallback={<div className="compass-placeholder" aria-hidden="true" />}>
+          <PrincipleCompass rotation={rotation} pulse={pulse} reducedMotion={reducedMotion} />
+        </Suspense>
         <div className="scene-node-label label-request"><span /> {workingPrinciples[0].label.toUpperCase()}</div>
         <div className="scene-node-label label-outcome">{workingPrinciples.at(-1)?.label.toUpperCase()} <span /></div>
         <button

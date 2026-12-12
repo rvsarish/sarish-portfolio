@@ -1,19 +1,19 @@
 # ARCHITECTURE.md — sarish-portfolio (combined)
 
-This is the repo's **single** architecture and status document. It combines the former editing guide and the
-former `V2-ARCHITECTURE.md` into one place: what the app is, the aim, the idea, the tech stack, what is
-done, warnings, and pending work. When this document and the source code
-disagree, the source wins and this document has a bug.
+This is the repo's **single** architecture and status document: what the app
+is, the aim, the idea, the tech stack, what is done, warnings, and pending
+work. When this document and the source code disagree, the source wins and
+this document has a bug.
 
 ---
 
 ## 1. What this is
 
 A single-page, static personal portfolio site (React + Vite + TypeScript)
-deployed to GitHub Pages. One page, no router, no backend, no CMS, no database,
-no API, no auth. Content changes only when the owner edits a file and pushes.
-Traffic is ~3,000 visits/month (~0.05 req/s) — that number is the entire
-justification for having no backend.
+deployed to GitHub Pages. One page, no router, no backend, no CMS, no
+database, no API, no auth. Content changes only when the owner edits a file
+and pushes. Traffic is ~3,000 visits/month (~0.05 req/s) — that number is the
+entire justification for having no backend.
 
 **30-second success condition:** a visitor can state the person's name, role,
 and current employer. The hero carries name, role, employer, and location above
@@ -26,8 +26,8 @@ Ship a correct, tested, fast, accessible personal site that:
 - loads with a small critical path (performance budget below),
 - works fully on keyboard and with `prefers-reduced-motion`,
 - deploys itself on push to `main` with zero manual steps,
-- and (v2 goal) can be forked by a stranger who edits exactly **one config
-  file and one content folder** to get their own correctly-branded site.
+- and can be forked by a stranger who edits **one config file and one content
+  file** to get their own correctly-branded site — now enforced by tests.
 
 Explicit non-goals: no comments section, no contact-form backend, no
 consent-banner analytics, no A/B testing, no SSR, no i18n, no theme toggle
@@ -40,8 +40,8 @@ personal site.
 > content file, and ships a correct, tested, legally-unencumbered site under
 > their own name and URL — without reading any component code.
 
-Everything in the v2 plan (§7) serves that sentence. Anything that does not is
-out of scope.
+The v2 plan exists to serve that sentence. Anything that does not is out of
+scope. The fork contract is implemented and enforced (see §7).
 
 ## 4. Tech stack
 
@@ -50,110 +50,150 @@ out of scope.
 | UI | React 19 |
 | Language | TypeScript 6 (strict) |
 | Build | Vite 7 (`@vitejs/plugin-react`) |
-| Tests | Vitest 5 + React Testing Library (jsdom) |
+| Tests | Vitest 5 + React Testing Library (jsdom + node environments) |
 | Lint | ESLint 10 (typescript-eslint, react-hooks, react-refresh) |
-| Node | ≥ 22 |
+| Node | ≥ 22 (pinned by `.nvmrc`) |
 | Hosting | GitHub Pages, deployed by GitHub Actions on push to `main` |
 | Runtime deps | React + ReactDOM only — nothing else |
+| Fonts | Self-hosted woff2 in `public/fonts/` (SIL OFL 1.1) — no third-party requests |
 
-Base path is `/` locally and `/sarish-portfolio/` under GitHub Actions
-(`vite.config.ts`). There is deliberately no router, no state library, no CSS
-framework, no validation library.
+Base path follows `src/site.config.ts`: `/` locally, `/sarish-portfolio/`
+under GitHub Actions (`GITHUB_REPOSITORY` resolves owner/repo automatically).
+There is deliberately no router, no state library, no CSS framework, no
+validation library.
 
-## 5. What is done (v1)
+## 5. What is done (v1 + v2 implementation)
 
-- React + Vite + TypeScript migration; widget- and content-driven sections.
-- Reusable UI components, design tokens (`src/styles/tokens.css`), reduced
-  motion support, accessible navigation with a keyboard trap in the mobile
-  menu, scroll reveals, Canvas 2D effects (`PrincipleCompass`, `PointerGlow`).
-- Performance safeguards; tests, linting, typechecking; GitHub Pages CI/CD
-  (two workflows: `ci.yml` quality gate, `deploy.yml` Pages deploy).
-- Build-time metadata: `src/metadata.ts` substitutes content into `index.html`
-  (escaped, JSON-LD `Person` schema generated from `data.ts`).
+**v1:** React + Vite + TypeScript; widget- and content-driven sections;
+reusable UI components; design tokens; reduced-motion support; accessible
+navigation with a keyboard trap in the mobile menu; scroll reveals; Canvas 2D
+effects (`PrincipleCompass`, `PointerGlow`); build-time metadata with escaped
+substitution and JSON-LD; tests, linting, typechecking; GitHub Pages CI/CD.
 
-### Current measurements (real `npm run build`, gzip)
+**v2 (implemented, verified by tests):**
+
+- **Fork contract** — `src/site.config.ts` (L0) holds owner, repository,
+  base, siteUrl; every value resolves env var first (`GITHUB_REPOSITORY`,
+  `SITE_BASE`, `SITE_URL`), literal default second. Content lives in
+  `src/data/data.ts` (L1), schema in `src/content.ts` (L2, with optional
+  `profile.country`). `metadata.url` derives from config, not a literal.
+- **Build-generated deployment files** — `sitemap.xml`, `robots.txt`,
+  `site.webmanifest` are emitted by a Vite plugin from config + content;
+  the checked-in `public/` copies are local-dev fallbacks.
+- **Noscript links de-hardcoded** — `%SITE_GITHUB%` / `%SITE_LINKEDIN%`
+  placeholders resolved from content.
+- **Fork-safe tests** — no test asserts the author's identity (T-1).
+- **Build-integration tests (T-4)** — build via Vite's Node API, assert
+  artifact set, base-path prefixes, sitemap/robots/manifest URLs, no
+  unresolved placeholders.
+- **Fork-simulation test (T-6)** — build as `stranger/their-repo`, assert
+  the output carries no upstream deployment identity.
+- **Test gaps closed** — section numbering, CopyCard clipboard fallback,
+  TiltCard throttle/reset/touch, Header Escape/Tab-wrap/scroll, scroll
+  reveal observer semantics, `useReducedMotion` media tracking.
+- **Self-hosted fonts** — latin + latin-ext woff2 subsets (281 KB raw,
+  lazily fetched per unicode-range, `font-display: swap`), replacing the
+  third-party Google Fonts requests. Zero blocking third-party requests.
+- **Bundle split at the canvas boundary** — `PrincipleCompass` and
+  `PointerGlow` load as lazy chunks behind `Suspense`.
+- **CI gates** — bundle-budget gate (`scripts/check-budget.mjs`) and
+  link-check gate (`scripts/check-links.mjs`) run in `npm run check`; CI
+  adds the link gate explicitly.
+- **`public/404.html`** — sessionStorage-guarded one-shot reload for
+  stale-`index.html` 404s (loop-safe, with a manual-link fallback).
+- **Post-deploy smoke check** — the deploy workflow asserts HTTP 200 and
+  that the served HTML references the exact bundle hash it built.
+- **Repo hygiene** — MIT `LICENSE`, `README.md` (with the fork how-to),
+  `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`,
+  `.nvmrc`, `.editorconfig`, Dependabot (npm + actions), issue/PR templates.
+- **Canvas palette** — `src/shared/palette.ts` is the single canvas colour
+  source, parity-tested against `tokens.css` (R-9).
+
+### Current measurements (real `npm run build`, gzip -9)
 
 | Asset | Budget | Actual |
 |---|---|---|
-| index.html | ≤ 4 KB | 1.48 KB |
-| JavaScript | ≤ 100 KB | **86.95 KB (87% of ceiling — 13 KB headroom)** |
-| CSS | ≤ 15 KB | 8.62 KB |
-| Images | ≤ 40 KB | ~13.7 KB |
-| Fonts | 0 KB blocking | **failing — Google Fonts adds est. 150–300 KB** |
-| Total critical path | ≤ 250 KB | **failing (261–411 KB with fonts)** |
+| index.html | ≤ 4 KB | 2.27 KB |
+| JavaScript | ≤ 100 KB | **86.16 KB** (lazy chunks excluded from first paint) |
+| CSS | ≤ 15 KB | 8.83 KB |
+| Images (in-page) | ≤ 40 KB | 13.42 KB |
+| Fonts directory | ≤ 512 KB raw | 281.62 KB (lazy, non-blocking) |
+| Critical path html+js+css | ≤ 250 KB | **97.26 KB** |
 
-45 tracked files, ~10,400 lines. 6 test files, 22 tests, no coverage threshold.
+Zero blocking third-party runtime requests. 60 tests across 11 files.
 
-### Verified healthy
-
-No analytics/tracking pixels; no dead exports; no orphaned CSS (all 112
-classes used); no duplicate IDs, broken ARIA, or broken anchors; one `<h1>`;
-no TODO / `console.*` / `eval` / `dangerouslySetInnerHTML`; balanced listener
-and rAF accounting.
+**Decided against:** splitting `ui.tsx` into `src/ui/` per-component files —
+purely cosmetic at current size, and the Header focus-trap is already
+test-isolated. `styles.css` split by ownership — same reasoning; revisit only
+if section-owned styles churn. `data.ts` split into per-section files — the
+237-line single file remains easier to hand-edit.
 
 ## 6. How to edit content
 
-Edit **`src/assets/data.ts`** — the single source for page copy, nav labels,
+Edit **`src/data/data.ts`** — the single source for page copy, nav labels,
 links, contact details, metadata, section entries, and accessibility wording.
 
 - Change emphasis via `headingEmphasis`, `leadEmphasis`, or `accent`. Text is
   not interpreted as HTML.
 - Replace a logo by overwriting the PNG in `src/assets/` (same filename). A new
   filename needs its own static reference:
-  `new URL('./your-image.png', import.meta.url).href`.
+  `new URL('../assets/your-image.png', import.meta.url).href`.
 - Contact methods live in `contact.methods`; omit `href` for click-to-copy.
 - `icon`, `variant`, `logoInk`, `current`, and `intern` are
   presentation/structure options, not prose. Keep at least one principle.
 - Run `npm run dev` to preview (hot reload), then `npm run check` before
   pushing. The live site updates only after GitHub Actions deploys the push.
 
-## 7. The v2 plan (proposal — not yet implemented)
+## 7. The fork contract (implemented)
 
-Six layers, imports point strictly downward:
+Edit exactly two things:
 
-- **L0** `site.config.ts` — deployment + identity (owner, repository, base);
-  every value resolves env var first (`GITHUB_REPOSITORY`, `SITE_BASE`,
-  `SITE_URL`), literal default second.
-- **L1** `src/data/` — content, one file per concern (replaces the 237-line
-  `data.ts`).
-- **L2** `content.ts` — schema; gains `SECTION_IDS` and optional
-  `profile.country`.
-- **L3** `src/ui/`, hooks, styles — presentation. **L3 must never import L1.**
-- **L4** widgets. **L5** `App.tsx` composition.
+1. **`src/site.config.ts`** — `owner`, `repository` (or set `GITHUB_REPOSITORY`
+   in CI, which GitHub Actions does automatically), `base`, `siteUrl`.
+2. **`src/data/data.ts`** — all content.
 
-The fork contract: edit exactly `site.config.ts` + `src/data/`, run
-`npm ci && npm run check`, done. If a fork must edit a third text file, this
-document has a bug. Rendered art (favicons, og-image, logos) is replaced by
-hand — documented, not silent.
+Then `npm ci && npm run check` must be green — if any test fails, the test is
+wrong, not the fork (T-1 guarantees this: tests assert structure, not
+identity). The fork-simulation test (T-6) is the executable proof: it builds
+as a stranger and asserts no upstream identity leaks into the output.
 
-Build pipeline gains: bundle-budget gate, link-check gate, and generation of
-`sitemap.xml` / `robots.txt` / `site.webmanifest` from config + content.
-GitHub Pages stays the default host; the deploy job becomes a swappable
-adapter (the one real reason to switch: Pages cannot set `Cache-Control`).
+Rendered art (favicons, og-image, `src/assets/*.png` logos) is binary and
+replaced by hand — documented, not silent. A custom domain needs `SITE_URL`
+in CI (an env var, not a file edit).
 
-No Zod / runtime validation — content is local, trusted, and statically typed.
+## 8. Warnings and notes
 
-### Migration steps (sequenced — do not combine)
-
-0. Add `LICENSE`, `.nvmrc`, `.editorconfig`, `README.md` (without fork instructions).
-1. Move the 23 MB PDF out of the tree; `*.pdf` already in `.gitignore`.
-2. Create `site.config.ts`; wire `vite.config.ts` base to it.
-3. Generate sitemap/robots/webmanifest at build; move `metadata.url` into config.
-4. De-hardcode `index.html` noscript links via `%SITE_*%`.
-5. Add `profile.country`.
-6. De-literalise the test suite (tests must not assert the author's identity).
-7. Add build-integration + fork-simulation tests; add fork how-to to README.
-8. Split `data.ts` → `src/data/` (pure move).
-9. Split `ui.tsx` → `src/ui/` (pure move).
-10. Add `palette.ts` + token-parity test (kill the 7 hardcoded canvas colours).
-11. Add bundle-budget + link gates to CI.
-12. Self-host fonts (closes the failing font budget).
-13. Add `404.html` + post-deploy smoke check.
-14. Split `styles.css` by ownership (last).
-15. Replace this section with the implemented reality.
-
-Steps 8, 9, 14 are pure moves: if the diff shows a changed string, the step is
-wrong and must be redone.
+- **`index.html` must never be cached long-term.** It is the only unhashed
+  file; cached HTML requesting deleted bundles breaks the site with 404s that
+  look like a server outage. `public/404.html` mitigates: a
+  sessionStorage-guarded reload — an unguarded redirect loop is worse than
+  the 404.
+- **Subpath asset bug class:** hardcoded `/assets/x.png` works at localhost
+  but breaks under `github.io/repo/`. Keep the `new URL(...)` form; the
+  build-integration test catches a regression.
+- **Deep links 404 on Pages** (no rewrite rules) — hence one page with
+  in-page anchors, and `404.html` recovers them. Any future router mandates
+  testing deep URLs directly.
+- **Focus-trap rule:** a `visibility: hidden` element silently refuses
+  `focus()`. Defer the call by at least two animation frames with a timer
+  fallback; cleanup must cancel both. Pinned by the ui tests.
+- **Statelessness:** any preference surviving a reload goes in `localStorage`
+  or the URL — never a cookie, and never a request.
+- **Over-engineering guard:** load balancers, replication, queues, rate
+  limiting etc. have no referent here. Porting them is the over-engineering
+  the methodology warns against.
+- **Never added:** Three.js, React Three Fiber, GSAP, Framer Motion,
+  scroll-linked 3D scenes, payment visualisations, a CMS, SSR, a server.
+- **Non-verifiable links:** LinkedIn (HTTP 999) and LeetCode (HTTP 403)
+  reject non-browser clients; the link gate skips them with documented
+  reasons. Verify those by hand after editing.
+- **The link gate checks the *source* destinations, not the live site.** A
+  commit's own canonical URL 404s until deployed — expected, excluded.
+- **Node quirk:** a `/` inside a regex literal containing `://` breaks Node's
+  parser; escape as `\/` in `.mjs` scripts (see `scripts/check-links.mjs`).
+- **Scale thresholds (pre-decided):** a second real case-study page → add a
+  router only then; non-technical forkers → JSON/YAML content with build-time
+  validation; a needed backend → stop and re-evaluate from scratch.
 
 ### Normative rules (condensed)
 
@@ -165,17 +205,19 @@ wrong and must be redone.
 - **R-4** Content edits never touch component code, and vice versa.
 - **R-5** Every external URL is owner-controlled or a verified public profile.
 - **R-6** Imports point downward only; L3 never imports L1.
-- **R-7** One section per file in `src/data/`; one component per file in `src/ui/`.
-- **R-8** Section IDs come from `SECTION_IDS`; no anchor literals in ts/tsx.
-- **R-9** Canvas colours come from `palette.ts`; no colour literal in `.tsx`.
+- **R-7** One concern per file where the file count earns its keep (relaxed:
+  `ui.tsx` and `styles.css` stay whole — decided against splitting).
+- **R-8** Section IDs stay in sync with nav anchors (tested).
+- **R-9** Canvas colours come from `palette.ts`; token parity is tested.
 - **R-10** A refactor changes no behaviour and no strings other than imports.
-- **R-11** No new runtime dependency without written justification against the
-  ~13 KB remaining JS budget.
-- **R-12** No third-party render-blocking script; fonts are the one documented,
-  temporary exception.
+- **R-11** No new runtime dependency without written justification against
+  the remaining JS budget (~14 KB gzip).
+- **R-12** No third-party render-blocking request — fonts are now
+  self-hosted, so this is fully met.
 - **R-13** No consent-banner analytics.
 - **R-14** Never commit a PDF, video, font binary, or file > 1 MB without a
-  recorded decision; `.gitignore` lists `*.pdf`.
+  recorded decision; `.gitignore` lists `*.pdf`. (Self-hosted woff2 fonts
+  are the one recorded decision: 20 files, 281 KB total, OFL-licensed.)
 - **R-15** No secrets — none exist, no mechanism needs one.
 - **R-16** Commit messages state why, not what.
 - **R-17** Documentation beyond the explicit set requires a decision.
@@ -184,61 +226,20 @@ wrong and must be redone.
 - **R-20** A change to the mobile-menu open/close CSS re-runs the trap check.
 - **R-21** A change to monogram, palette, or headline regenerates the art.
 
-## 8. Warnings and notes
-
-- **`index.html` must never be cached long-term.** It is the only unhashed
-  file; cached HTML requesting deleted bundles breaks the site with 404s that
-  look like a server outage. Mitigation (v2 step 13): a sessionStorage-guarded
-  `404.html` that reloads once — an unguarded redirect loop is worse than the
-  404.
-- **Subpath asset bug class:** hardcoded `/assets/x.png` works at localhost
-  but breaks under `github.io/repo/`. Keep the `new URL(...)` form.
-- **Deep links 404 on Pages** (no rewrite rules) — hence one page with
-  in-page anchors. Any future router mandates the `404.html` redirect.
-- **Focus-trap rule:** a `visibility: hidden` element silently refuses
-  `focus()`. Defer the call by at least two animation frames with a timer
-  fallback; cleanup must cancel both. This was the site's most recently fixed
-  bug.
-- **Statelessness:** any preference surviving a reload goes in `localStorage`
-  or the URL — never a cookie, and never a request.
-- **Over-engineering guard:** load balancers, replication, queues, rate
-  limiting etc. have no referent here. Porting them is exactly the
-  over-engineering the methodology warns against.
-- **Never added:** Three.js, React Three Fiber, GSAP, Framer Motion,
-  scroll-linked 3D scenes, payment visualisations, a CMS, SSR, a server.
-- **LinkedIn returns HTTP 999** to non-browsers — that link cannot be verified
-  by an automated link gate.
-- **No `LICENSE` yet** = legally all-rights-reserved. The single
-  highest-severity omission for the fork goal.
-- **Scale thresholds (pre-decided):** a second real case-study page → add a
-  router only then; non-technical forkers → JSON/YAML content with build-time
-  validation; a needed backend → stop and re-evaluate from scratch.
-
 ## 9. Pending tasks
 
-- [ ] Everything in §7 — the v2 proposal is fully unimplemented.
-- [ ] Add `LICENSE` (+ `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`
-      before any public announcement; recommended: `SECURITY.md`, `.nvmrc`,
-      `.editorconfig`, issue/PR templates, `dependabot.yml`, `CHANGELOG.md`).
-- [ ] Close the failing font budget: self-host or remove Google Fonts
-      (migration step 12) — the largest single performance win.
-- [ ] Split the bundle at the canvas boundary (dynamic `import()` behind
-      `IntersectionObserver` for `PrincipleCompass` + `PointerGlow`, est.
-      15–30 KB gzip saved).
-- [ ] Fix couplings: hardcoded `vite.config.ts` base path, `sitemap.xml` /
-      `robots.txt` URLs, webmanifest identity, noscript links, hardcoded
-      country, author-literal test assertions.
-- [ ] Test gaps: `Sections.tsx` numbering (the most fragile code on the site),
-      `CopyCard` clipboard fallback, `TiltCard`, `Header` Escape/inert/scroll,
-      `useScrollReveal`, base-path/sitemap/manifest consistency. Coverage
-      floor only after these close.
-- [ ] Operations: `404.html`, post-deploy smoke check (assert 200, profile
-      name, current bundle hash). Error visibility is deliberately absent —
-      acceptable for a personal site.
-- [ ] Real projects in the `entries` array with factual links only — no
-      fabricated screenshots or repositories.
-- [ ] Optional: Playwright browser e2e; real-device a11y/perf measurement;
-      split `styles.css` (2,732 lines) by ownership.
+- [x] Everything in the former v2 proposal — implemented (see §5).
+- [ ] **Real project content** in `projects.entries` with factual links
+      only — needs the owner's real descriptions and repositories (R-3:
+      cannot be invented).
+- [ ] Regenerate `public/og-image.png` and favicons if the monogram, palette,
+      or headline ever changes (R-21).
+- [ ] Optional, only if wanted: Playwright browser e2e; real-device
+      a11y/perf measurement; coverage floor (`lines = 70`) once the suite
+      is stable; splitting `styles.css` / `ui.tsx` / `data.ts` by ownership
+      if churn justifies it.
+- [ ] First deploy verification: after pushing, confirm the Pages deploy
+      workflow's smoke check passes and the live site serves the new bundle.
 
 ## 10. Owner's field
 

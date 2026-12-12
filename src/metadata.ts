@@ -43,7 +43,7 @@ function personSchema(content: Pick<SiteContent, 'metadata' | 'profile' | 'links
     address: {
       '@type': 'PostalAddress',
       addressLocality: profile.location,
-      addressCountry: 'IN',
+      addressCountry: profile.country ?? 'IN',
     },
   };
 }
@@ -61,6 +61,10 @@ export function transformMetadata(
     '%SITE_NAME%': content.profile.name,
     '%SITE_ROLE%': content.profile.role,
     '%SITE_IMAGE%': socialImageUrl(content.metadata.url),
+    '%SITE_GITHUB%': content.links.github.url,
+    '%SITE_LINKEDIN%':
+      content.contact.methods.find((method) => method.icon === 'linkedin')?.href
+      ?? content.links.github.url,
   };
   // Structured data is generated, not authored, so it cannot drift from the
   // copy in data.ts. Injected before the placeholder guard so the slot itself

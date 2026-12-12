@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      bundle-hash: ${{ steps.bundle.outputs.hash }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -32,6 +34,17 @@ jobs:
 
       - name: Lint, typecheck, test, and build production site
         run: npm run check
+
+      - name: Record the deployed bundle hash
+        id: bundle
+        # The post-deploy smoke check asserts the CDN serves exactly this
+        # build, distinguishing "CDN is up" from "CDN serves our build".
+        run: |
+          set -euo pipefail
+          file="$(ls dist/assets/index-*.js | head -n1)"
+          hash="$(basename "${file}" | sed 's/index-\(.*\)\.js/\1/')"
+          echo "hash=${hash}" >> "$GITHUB_OUTPUT"
+          echo "Deploying bundle index-${hash}.js"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -51,3 +64,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Post-deploy smoke check
+        # Assert the served page returns 200 and references the exact bundle
+        # hash this workflow built. Page identity (name, role) is covered by
+        # the build-integration tests in CI; the deploy check only verifies
+        # the CDN is serving the artifact we just uploaded.
+        run: |
+          set -euo pipefail
+          page_url="${{ steps.deployment.outputs.page_url }}"
+          hash="${{ needs.build.outputs.bundle-hash }}"
+          echo "Smoke-checking ${page_url} (bundle index-${hash}.js)"
+          status="000"
+          for attempt in 1 2 3 4 5 6; do
+            status=$(curl -s -o /tmp/smoke.html -w '%{http_code}' -L "${page_url}" || echo "000")
+            if [ "${status}" = "200" ]; then break; fi
+            echo "attempt ${attempt}: HTTP ${status}; waiting for CDN…"
+            sleep 5
+          done
+          test "${status}" = "200" || { echo "FAIL: expected 200, got ${status}"; exit 1; }
+          grep -q "index-${hash}.js" /tmp/smoke.html || { echo "FAIL: served HTML does not reference bundle index-${hash}.js"; exit 1; }
+          echo "Smoke check ok: 200 and bundle hash current."

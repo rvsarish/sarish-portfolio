@@ -55,7 +55,7 @@ afterEach(() => {
 
 describe('PrincipleCompass', () => {
   it('derives its accessible label from editable principles', async () => {
-    const { siteContent } = await import('../assets/data');
+    const { siteContent } = await import('../data/data');
     const { getByRole } = render(
       <PrincipleCompass rotation={{ current: { x: 0, y: 0 } }} pulse={0} reducedMotion />,
     );

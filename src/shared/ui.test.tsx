@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { Icon, ExternalLink, Header } from './ui';
-import { siteContent } from '../assets/data';
+import { siteContent } from '../data/data';
 
 const skillGroups = siteContent.skills.groups;
 

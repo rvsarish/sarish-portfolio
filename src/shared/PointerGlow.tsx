@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { palette } from './palette';
 
 /**
  * PointerGlow — a calm, precision cursor that replaces the pointer.
@@ -23,8 +24,14 @@ const HALO_RADIUS = 20;
 const RING_RADIUS = 24;
 const RING_PRESS = 3;
 
-const WHITE = '#ffffff';
-const AMBER = '#f2b257';
+const WHITE = palette.white;
+const AMBER = palette.amber;
+
+/** An #rrggbb palette entry as an `rgba()` string with the given alpha. */
+const rgba = (hex: string, alpha: number) => {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+};
 
 /** A click ripple: position, size and age in seconds. */
 interface Ripple {
@@ -170,9 +177,9 @@ export default function PointerGlow() {
           position.y,
           haloRadius,
         );
-        gradient.addColorStop(0, `rgba(242, 178, 87, ${0.16 * visible})`);
-        gradient.addColorStop(0.65, `rgba(242, 178, 87, ${0.06 * visible})`);
-        gradient.addColorStop(1, 'rgba(242, 178, 87, 0)');
+        gradient.addColorStop(0, rgba(AMBER, 0.16 * visible));
+        gradient.addColorStop(0.65, rgba(AMBER, 0.06 * visible));
+        gradient.addColorStop(1, rgba(AMBER, 0));
         context.globalAlpha = 1;
         context.fillStyle = gradient;
         context.beginPath();
@@ -190,9 +197,9 @@ export default function PointerGlow() {
           pointer.y,
           bloomRadius,
         );
-        bloom.addColorStop(0, `rgba(255, 255, 255, ${0.55 * visible})`);
-        bloom.addColorStop(0.4, `rgba(255, 255, 255, ${0.18 * visible})`);
-        bloom.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        bloom.addColorStop(0, rgba(WHITE, 0.55 * visible));
+        bloom.addColorStop(0.4, rgba(WHITE, 0.18 * visible));
+        bloom.addColorStop(1, rgba(WHITE, 0));
         context.globalAlpha = 1;
         context.fillStyle = bloom;
         context.beginPath();

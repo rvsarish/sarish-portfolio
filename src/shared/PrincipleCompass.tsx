@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { siteContent } from '../assets/data';
+import { palette } from './palette';
+import { siteContent } from '../data/data';
 
 const workingPrinciples = siteContent.principles;
 
@@ -23,13 +24,13 @@ const workingPrinciples = siteContent.principles;
 
 const TAU = Math.PI * 2;
 
-const AMBER = '#f2b257';
-const AMBER_BRIGHT = '#f7c67c';
-const CREAM = '#f2efe8';
-const TRACE = '#5fc7db';
-const LIVE = '#83dca7';
-const MUTED_DIM = '#8d8578';
-const HUB_BACKING = 'rgba(5, 8, 9, 0.72)';
+const AMBER = palette.amber;
+const AMBER_BRIGHT = palette.amberBright;
+const CREAM = palette.cream;
+const TRACE = palette.trace;
+const LIVE = palette.live;
+const MUTED_DIM = palette.mutedDim;
+const HUB_BACKING = palette.hubBacking;
 
 interface Blip {
   angle: number;

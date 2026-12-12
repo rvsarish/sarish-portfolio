@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run check:budget && npm run check:links",
+    "check:budget": "node scripts/check-budget.mjs dist",
+    "check:links": "node scripts/check-links.mjs dist",
     "test": "vitest run",
     "test:watch": "vitest"
   },

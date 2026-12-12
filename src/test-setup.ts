@@ -8,7 +8,8 @@ afterEach(cleanup);
 
 // jsdom does not implement matchMedia; provide a benign default so components
 // that probe user preferences can mount. Individual tests may override it.
-if (typeof window.matchMedia !== 'function') {
+// (Node-environment suites, e.g. the build-integration tests, have no window.)
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   window.matchMedia = (query: string): MediaQueryList =>
     ({
       matches: false,

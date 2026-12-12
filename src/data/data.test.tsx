@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { siteContent } from '../assets/data';
+import { siteContent } from './data';
 import { transformMetadata } from '../metadata';
 import { Education, Contact, Story } from '../widgets/Sections';
 
@@ -14,11 +14,12 @@ afterEach(() => {
 
 describe('editable content', () => {
   it('renders a changed section value not present in original content.ts', () => {
-    expect(siteContent.education.institution).toBe('St. Joseph’s College of Engineering');
-    siteContent.education.institution = 'An edited institution name';
+    const editedInstitution = 'An edited institution name';
+    expect(siteContent.education.institution).not.toBe(editedInstitution);
+    siteContent.education.institution = editedInstitution;
     render(<Education />);
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(siteContent.education.degree);
-    expect(screen.getByText('An edited institution name')).toBeInTheDocument();
+    expect(screen.getByText(editedInstitution)).toBeInTheDocument();
   });
 
   it('renders every linked contact destination from content methods', () => {
@@ -33,8 +34,10 @@ describe('editable content', () => {
 
   it('renders the original story location once', () => {
     render(<Story />);
-    expect(document.querySelector('.location-line')).toHaveTextContent('BASED IN BENGALURU, INDIA');
-    expect(screen.queryByText(/BENGALURU, INDIA\s+BENGALURU/i)).not.toBeInTheDocument();
+    const { story } = siteContent;
+    const expected = `${story.location.toUpperCase()} `;
+    expect(document.querySelector('.location-line')).toHaveTextContent(expected.trim());
+    expect(screen.queryByText(new RegExp(`${story.location}\\s+${story.location}`, 'i'))).not.toBeInTheDocument();
   });
 
   it('provides a bundled asset URL or inline data URL for every logo', () => {
@@ -52,7 +55,7 @@ describe('editable content', () => {
 
   it('derives the social image from the configured site URL', () => {
     const html = transformMetadata('<meta content="%SITE_IMAGE%" />', siteContent);
-    expect(html).toContain('https://rvsarish.github.io/sarish-portfolio/og-image.png');
+    expect(html).toContain(`${siteContent.metadata.url.replace(/\/$/, '')}/og-image.png`);
   });
 
   it('generates Person structured data from the editable content', () => {
@@ -65,7 +68,7 @@ describe('editable content', () => {
     expect(schema.name).toBe(siteContent.profile.name);
     expect(schema.jobTitle).toBe(siteContent.profile.role);
     expect(schema.url).toBe(siteContent.metadata.url);
-    expect(schema.sameAs).toContain('https://github.com/rvsarish');
+    expect(schema.sameAs).toContain(siteContent.links.github.url);
   });
 
   it('cannot break out of the JSON-LD script element', () => {
